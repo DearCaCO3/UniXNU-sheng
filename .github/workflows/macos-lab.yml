@@ -311,3 +311,5 @@ jobs:
             ${{ steps.refs.outputs.work_dir }}/tree/.cache/xnu-work
             ${{ steps.refs.outputs.work_dir }}/tree/.cache/fakeroot
             ${{ steps.refs.outputs.work_dir }}/tree/build/xnu
+
+# fork CI: registered workflow (no functional change)
