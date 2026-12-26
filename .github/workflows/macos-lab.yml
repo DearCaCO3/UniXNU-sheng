@@ -113,6 +113,8 @@ jobs:
           ref: f8cd5789f33614fabee0901fbb512b050efbaa58
           path: uefi-sheng
           submodules: false
+      - name: Patch core for Android boot-flag menu actions
+        run: python3 .github/ci/patch_core.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
