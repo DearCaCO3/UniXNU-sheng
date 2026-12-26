@@ -1,0 +1,44 @@
+name: menu build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout mccding build repo
+        uses: actions/checkout@v4
+        with:
+          repository: mccding/UniXNU-xiaomipad6spro
+          ref: main
+          path: mccding
+      - name: Checkout uefi-sheng
+        uses: actions/checkout@v4
+        with:
+          repository: UniXNU/uefi-sheng
+          ref: f8cd5789f33614fabee0901fbb512b050efbaa58
+          path: uefi-sheng
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu clang
+      - name: Build selector
+        run: |
+          make -C mccding/firmware/selector -j2
+          ls -l mccding/firmware/selector/build/selector.bin
+      - name: Build BootShim
+        run: |
+          clang --target=aarch64-none-elf -c uefi-sheng/BootShim/BootShim.S -o shim.o -DFD_BASE=0xA7100000 -DFD_SIZE=0x300000 -DREQUIRES_KERNEL_HEADER=1
+          aarch64-linux-gnu-objcopy -O binary shim.o shim.bin
+          ls -l shim.bin
+          sha256sum shim.bin mccding/firmware/selector/build/selector.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-tools
+          path: |
+            shim.bin
+            mccding/firmware/selector/build/selector.bin
+          retention-days: 3
